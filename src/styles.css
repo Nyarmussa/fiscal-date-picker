@@ -1,0 +1,731 @@
+/* ============================================================
+   Design tokens — light + dark via prefers-color-scheme
+   Spacing is tight on purpose: this extension lives in a Tableau
+   filter pane (~200–260px wide).
+   ============================================================ */
+
+:root {
+  color-scheme: light dark;
+
+  /* spacing — 4px base */
+  --sp-0: 2px;
+  --sp-1: 4px;
+  --sp-2: 6px;
+  --sp-3: 8px;
+  --sp-4: 12px;
+  --sp-5: 16px;
+  --sp-6: 24px;
+
+  /* radius */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+
+  /* type scale */
+  --fs-xxs: 10px;
+  --fs-xs:  11px;
+  --fs-sm:  12px;
+  --fs-md:  13px;
+  --fs-lg:  15px;
+
+  /* control sizes — compact for filter-pane footprint */
+  --h-control: 24px;
+  --h-control-lg: 26px;
+
+  /* light surface ramp */
+  --bg:            #ffffff;
+  --surface-1:     #fafbfc;
+  --surface-2:     #f1f3f6;
+  --border:        #e2e6eb;
+  --border-strong: #c9cfd8;
+
+  --fg:        #0f172a;
+  --fg-muted:  #4b5563;
+  --fg-subtle: #8a93a3;
+
+  --accent:        #2563eb;
+  --accent-hover:  #1d4ed8;
+  --accent-soft:   #eaf0ff;
+  --accent-fg:     #ffffff;
+  --ring:          0 0 0 3px rgba(37, 99, 235, .25);
+
+  --ok-fg:   #047857; --ok-bg:   #ecfdf5; --ok-bd:   #a7f3d0;
+  --warn-fg: #a16207; --warn-bg: #fffbeb; --warn-bd: #fde68a;
+  --err-fg:  #b91c1c; --err-bg:  #fef2f2; --err-bd:  #fecaca;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+  --shadow-md: 0 4px 10px -2px rgba(15, 23, 42, .08), 0 2px 4px -2px rgba(15, 23, 42, .04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:            #0f1115;
+    --surface-1:     #161a21;
+    --surface-2:     #1d222b;
+    --border:        #262c36;
+    --border-strong: #3a4150;
+
+    --fg:        #e6e9ef;
+    --fg-muted:  #a3aab8;
+    --fg-subtle: #6b7280;
+
+    --accent:        #60a5fa;
+    --accent-hover:  #93c5fd;
+    --accent-soft:   #1e293b;
+    --accent-fg:     #0b1220;
+    --ring:          0 0 0 3px rgba(96, 165, 250, .25);
+
+    --ok-fg:   #6ee7b7; --ok-bg:   #052e1d; --ok-bd:   #064e3b;
+    --warn-fg: #fbbf24; --warn-bg: #2a1c05; --warn-bd: #78350f;
+    --err-fg:  #fca5a5; --err-bg:  #2a0e0c; --err-bd:  #7f1d1d;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, .45);
+  }
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+
+* { box-sizing: border-box; }
+
+/* The HTML `hidden` attribute is supposed to act like display:none, but any
+   custom `display: grid|flex|block` rule with higher specificity overrides it.
+   Force [hidden] to always win — every section in this file relies on it. */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI",
+        system-ui, Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  padding: var(--sp-2);
+  container-type: inline-size;
+}
+
+/* utility hidden state via [hidden] is fine — keep default */
+
+/* ============================================================
+   Header
+   ============================================================ */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+h1 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--fs-xxs);
+  font-weight: 600;
+  margin: var(--sp-4) 0 var(--sp-2);
+  color: var(--fg-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+h3 {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.003em;
+}
+
+/* ============================================================
+   Status bars
+   ============================================================ */
+
+.status {
+  font-size: var(--fs-sm);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin: 0 0 var(--sp-3);
+}
+.status.ok    { background: var(--ok-bg);  border-color: var(--ok-bd);  color: var(--ok-fg); }
+.status.error { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
+.status.warn  { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
+
+.muted { color: var(--fg-muted); }
+
+/* ============================================================
+   Form controls
+   ============================================================ */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-3);
+}
+
+.field-label {
+  font-size: var(--fs-xxs);
+  font-weight: 600;
+  color: var(--fg-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+input[type="date"],
+select,
+textarea {
+  font: inherit;
+  color: var(--fg);
+  height: var(--h-control);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  width: 100%;
+  transition: border-color .12s, box-shadow .12s, background .12s;
+  /* Make native date pickers inherit text color */
+  color-scheme: light dark;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 24px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' fill='none' stroke='%238a93a3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 4l3 3 3-3'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+input[type="date"]:hover,
+select:hover { border-color: var(--border-strong); }
+
+input[type="date"]:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+select option:disabled { color: var(--fg-subtle); }
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+
+button {
+  font: inherit;
+  cursor: pointer;
+  height: var(--h-control);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  transition: background .1s, border-color .1s, box-shadow .12s;
+}
+button:hover  { background: var(--surface-1); border-color: var(--border-strong); }
+button:active { transform: translateY(0.5px); }
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+button.primary,
+button[type="submit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: var(--shadow-sm);
+}
+button.primary:hover:enabled,
+button[type="submit"]:hover:enabled {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+button.primary:disabled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+button.block { width: 100%; height: var(--h-control-lg); font-weight: 600; }
+
+button.link {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  height: auto;
+  padding: var(--sp-1) 0;
+  box-shadow: none;
+}
+button.link:hover { background: transparent; text-decoration: underline; border: none; }
+
+.icon-btn {
+  width: 26px; height: 26px; padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--fg-muted);
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--fg); border-color: var(--border); }
+
+/* ============================================================
+   Inline SVG icons
+   ============================================================ */
+
+.icon { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
+.icon-sm { width: 12px; height: 12px; }
+
+/* ============================================================
+   Preview block
+   ============================================================ */
+
+.preview {
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-2));
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-0);
+}
+.preview-label {
+  font-size: var(--fs-xxs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-subtle);
+}
+.preview-text {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  transition: opacity .15s;
+  word-break: break-word;
+}
+.preview-text.updating { opacity: 0.35; }
+.preview-error {
+  background: var(--err-bg);
+  border-color: var(--err-bd);
+}
+.preview-error .preview-label,
+.preview-error .preview-text { color: var(--err-fg); }
+
+/* ============================================================
+   Setup wizard
+   ============================================================ */
+
+.wizard-intro {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  margin: 0 0 var(--sp-3);
+}
+
+.wizard-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.step {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-1);
+  transition: background .25s, border-color .25s;
+}
+.step.ready   { background: var(--ok-bg);   border-color: var(--ok-bd); }
+.step.pending { background: var(--warn-bg); border-color: var(--warn-bd); }
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.step-header h3 { flex: 1; font-size: var(--fs-sm); }
+
+.step-indicator {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .25s, border-color .25s, color .25s;
+}
+.step.ready .step-indicator {
+  background: var(--ok-fg);
+  border-color: var(--ok-fg);
+  color: #fff;
+}
+.step-indicator .num   { display: inline; }
+.step-indicator .check { display: none; width: 12px; height: 12px; }
+.step.ready .step-indicator .num   { display: none; }
+.step.ready .step-indicator .check {
+  display: inline-block;
+  animation: drawCheck .35s ease-out;
+}
+
+@keyframes drawCheck {
+  from { transform: scale(.4); opacity: 0; }
+  to   { transform: scale(1);  opacity: 1; }
+}
+
+.step-status {
+  font-size: var(--fs-xxs);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.step-status.ok      { color: var(--ok-fg);   font-weight: 600; }
+.step-status.pending { color: var(--warn-fg); }
+
+.step-body {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+.step-body p { margin: var(--sp-1) 0; }
+.step-body code {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 1px 5px;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-size: var(--fs-xxs);
+  color: var(--fg);
+}
+.step-body pre {
+  background: var(--surface-2);
+  color: var(--fg);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xxs);
+  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  white-space: pre-wrap;
+  margin: var(--sp-1) 0;
+}
+
+.copy-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-1) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.copy-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+}
+.copy-list small { color: var(--fg-subtle); }
+
+.copy-btn {
+  font-size: var(--fs-xxs);
+  height: 20px;
+  padding: 0 var(--sp-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--accent);
+  font-weight: 500;
+}
+.copy-btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+
+#wizard footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+/* ============================================================
+   Picker — ultra compact (targets filter-pane footprint)
+   ============================================================ */
+
+#picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* The dropdown is the headline control: accent-tinted background, bold,
+   centered value, taller than other controls so the selected range
+   reads as the answer to "what did I pick?" */
+.preset-select {
+  height: 30px;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  text-align: center;
+  text-align-last: center;
+  /* Match left padding to the right side's chevron space so the displayed
+     value is visually centered within the select's full width. Without this,
+     the asymmetric padding offsets the center by ~9px. */
+  padding-left: 24px;
+}
+.preset-select:hover { border-color: var(--accent-hover); }
+.preset-select:focus-visible { border-color: var(--accent-hover); box-shadow: var(--ring); }
+/* dropdown options revert to default styling so disabled-option grays still read */
+.preset-select option {
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 500;
+  text-align: left;
+}
+
+#customWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* Preview block — small uppercase "Preview" label above the dates so users
+   know this is a preview, not the currently applied value. Dates are bold,
+   centered, tabular-nums to keep digits aligned across renders. */
+.preview-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-1) var(--sp-2);
+  text-align: center;
+}
+.preview-label {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fg-subtle);
+}
+.preview-text {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+  line-height: 1.3;
+  transition: opacity .15s;
+}
+.preview-text.updating { opacity: 0.35; }
+.preview-block.preview-error {
+  background: var(--err-bg);
+  border-color: var(--err-bd);
+}
+.preview-block.preview-error .preview-label,
+.preview-block.preview-error .preview-text { color: var(--err-fg); }
+
+/* Footer row below Apply: refresh + cog, right-aligned. */
+.picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-1);
+  margin-top: var(--sp-1);
+}
+.picker-cog {
+  width: var(--h-control);
+  height: var(--h-control);
+  flex-shrink: 0;
+}
+#refreshData.spinning .icon { animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   Compare-to section
+   ============================================================ */
+
+#compareWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--border);
+}
+
+.compare-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.section-title {
+  font-size: var(--fs-xxs);
+  font-weight: 600;
+  color: var(--fg-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.fiscal-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xxs);
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  user-select: none;
+}
+.fiscal-toggle input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  accent-color: var(--accent);
+  margin: 0;
+  cursor: pointer;
+}
+.fiscal-toggle input[type="checkbox"]:checked + span {
+  color: var(--accent-hover);
+}
+
+.compare-select {
+  height: var(--h-control);
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--fg);
+  font-weight: 500;
+  text-align: center;
+  text-align-last: center;
+  padding-left: 24px;
+}
+.compare-select:hover { border-color: var(--fg-subtle); }
+.compare-select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+.compare-select option {
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 500;
+  text-align: left;
+}
+
+#compareCustomWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.compare-block {
+  background: var(--surface-2);
+}
+.compare-block .preview-text {
+  font-weight: 500;
+}
+
+#message {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-xs);
+}
+
+#unconfigured {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  align-items: stretch;
+}
+
+/* ============================================================
+   Configure dialog
+   ============================================================ */
+
+body.dialog {
+  background: var(--surface-2);
+}
+body.dialog #root { padding: 0; }
+body.dialog main {
+  padding: var(--sp-5) var(--sp-5) calc(var(--sp-6) + 52px);
+  max-width: 460px;
+  margin: 0 auto;
+}
+body.dialog h1 {
+  font-size: var(--fs-lg);
+  margin: 0 0 var(--sp-4);
+}
+body.dialog section {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  box-shadow: var(--shadow-sm);
+}
+body.dialog section h2 {
+  margin-top: 0;
+  font-size: var(--fs-xxs);
+}
+body.dialog .field { margin-bottom: var(--sp-2); }
+body.dialog .field > span,
+body.dialog .field-label {
+  font-size: var(--fs-xxs);
+  font-weight: 600;
+  color: var(--fg-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+body.dialog .field small { font-weight: 400; color: var(--fg-subtle); }
+body.dialog .hint {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  margin: var(--sp-1) 0 0;
+}
+body.dialog footer {
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--sp-5));
+  padding: var(--sp-3) var(--sp-5);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(6px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+/* ============================================================
+   Motion
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

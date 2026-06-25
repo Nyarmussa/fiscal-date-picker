@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Configure Fiscal Date Picker</title>
+  <script>document.write('<link rel="stylesheet" href="styles.css?cb=' + Date.now() + '">');</script>
+  <script src="../vendor/tableau.extensions.1.latest.js"></script>
+</head>
+<body class="dialog">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.5 10 17.5 19 7"/>
+      </symbol>
+    </defs>
+  </svg>
+  <main>
+    <h1>Configure Fiscal Date Picker</h1>
+    <p id="status" class="status">Loading…</p>
+
+    <form id="form" hidden>
+      <section>
+        <h2>Data source</h2>
+        <label class="field">
+          <span>Data source</span>
+          <select id="dataSource" required></select>
+        </label>
+        <label class="field">
+          <span>Logical table</span>
+          <select id="logicalTable" required></select>
+        </label>
+        <p class="hint">The extension reads fiscal labels directly from your data — no helper worksheet needed. All rows are scanned and deduped to one row per date.</p>
+      </section>
+
+      <section>
+        <h2>Field mapping</h2>
+        <label class="field">
+          <span>Date</span>
+          <select id="dateField" required></select>
+        </label>
+        <label class="field">
+          <span>Fiscal Year</span>
+          <select id="fyField" required></select>
+        </label>
+        <label class="field">
+          <span>Fiscal Quarter <small>(optional)</small></span>
+          <select id="fqField"></select>
+        </label>
+        <label class="field">
+          <span>Fiscal Month</span>
+          <select id="fmField" required></select>
+        </label>
+        <label class="field">
+          <span>Fiscal Week</span>
+          <select id="fwField" required></select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Tableau parameters</h2>
+        <label class="field">
+          <span>Start Date parameter</span>
+          <select id="startParam" required></select>
+        </label>
+        <label class="field">
+          <span>End Date parameter</span>
+          <select id="endParam" required></select>
+        </label>
+        <p class="hint">Both parameters must already exist in the workbook and be of type Date.</p>
+      </section>
+
+      <section>
+        <h2>Comparison parameters <small>(optional)</small></h2>
+        <label class="field">
+          <span>Comparison Start Date parameter</span>
+          <select id="comparisonStartParam"></select>
+        </label>
+        <label class="field">
+          <span>Comparison End Date parameter</span>
+          <select id="comparisonEndParam"></select>
+        </label>
+        <p class="hint">Map these to enable the Compare-to picker. Your comparison measures should filter on these instead of <code>DATEADD('day', -365, [Start Date])</code>, so the comparison range is dynamic.</p>
+      </section>
+
+      <div id="error" class="status error" hidden></div>
+
+      <footer>
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" id="save">Save</button>
+      </footer>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      const cb = Date.now();
+      const files = ['settings.js', 'dataLoader.js', 'detect.js', 'configure.js'];
+      for (const f of files) document.write('<script src="' + f + '?cb=' + cb + '"><\/script>');
+    })();
+  </script>
+</body>
+</html>
